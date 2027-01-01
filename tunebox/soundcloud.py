@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 import yt_dlp
 
+from .ffmpeg import ffmpeg_path
 from .library import Library
 
 HOSTS = {"soundcloud.com", "www.soundcloud.com", "m.soundcloud.com", "on.soundcloud.com"}
@@ -82,6 +83,7 @@ def download(url: str, library: Library, progress) -> tuple[int, int]:
                 "format": "bestaudio[format_id!*=preview]",
                 "outtmpl": f"{tmp}/audio.%(ext)s",
                 "writethumbnail": True,
+                "ffmpeg_location": ffmpeg_path(),
                 "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}],
             }
             try:
@@ -97,6 +99,7 @@ def download(url: str, library: Library, progress) -> tuple[int, int]:
                     source="soundcloud",
                     key=key,
                     cover=cover,
+                    url=meta.get("webpage_url"),
                 )
                 if track:
                     added += 1

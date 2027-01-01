@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunebox</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body class="site">
+<div class="wrap">
+  <h1><a href="/"><img src="/static/icon.svg" alt="">Tunebox</a></h1>
+
+  <div id="invite" class="card" hidden>
+    <h2 id="inviteName"></h2>
+    <p id="inviteInfo"></p>
+    <button id="joinButton" class="primary" hidden>Присоединиться</button>
+  </div>
+
+  <div id="auth" class="card" hidden>
+    <h2>Аккаунт</h2>
+    <form id="authForm">
+      <input id="username" placeholder="Ник" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required>
+      <div class="row">
+        <button class="primary" value="login">Войти</button>
+        <button value="register">Зарегистрироваться</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="account" class="card" hidden>
+    <div class="row between"><h2 id="who"></h2><button id="logout">Выйти</button></div>
+    <ul id="mine" class="list"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Скачать плеер</h2>
+    <div class="row">
+      <a class="button primary" href="/download/windows">Для Windows</a>
+      <a class="button" href="/download/linux">Для Linux</a>
+    </div>
+    <p class="hint">Windows: распакуйте архив и запустите install.bat. Linux: распакуйте и запустите ./install.sh.</p>
+  </div>
+</div>
+<div id="toast" hidden></div>
+<script type="module" src="/static/site.js"></script>
+</body>
+</html>

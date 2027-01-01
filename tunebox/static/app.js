@@ -1,3 +1,4 @@
+import * as shared from "./shared.js";
 import * as spotify from "./spotify.js";
 import { $, api, row, toast, clock } from "./util.js";
 
@@ -133,11 +134,11 @@ function renderLibrary() {
     tag: SOURCES[t.source],
     current: current()?.id === t.id,
     onPlay: () => playList(shown, i),
-    button: ["✕", "Удалить", async () => {
+    buttons: [["＋", "В общий плейлист", () => shared.share(t)], ["✕", "Удалить", async () => {
       if (!confirm(`Удалить «${t.title}» из библиотеки?`)) return;
       await api(`/api/tracks/${t.id}`, { method: "DELETE" }).catch((e) => toast(e.message));
       refresh();
-    }],
+    }]],
   })));
   if (!shown.length) {
     const empty = document.createElement("div");
@@ -167,6 +168,7 @@ function renderChips(playlist) {
 async function refresh() {
   [library, playlists] = await Promise.all([api("/api/tracks"), api("/api/playlists")]);
   renderLibrary();
+  shared.render();
 }
 
 async function follow(job) {
@@ -245,8 +247,11 @@ function show(view) {
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => show(b.dataset.view)));
 
 const info = await api("/api/info");
-$("#scan").hidden = !info.can_scan;
-$("#download").hidden = info.can_scan; // только в демо по публичному адресу
 $("#songs").value = info.songs_dirs[0] ?? "";
+await shared.init({
+  playList,
+  local: () => library.map(fromLibrary),
+  download: scAdd,
+});
 await refresh();
-if (await spotify.init(playList)) show("spotify");
+if (await spotify.init(playList, shared.share)) show("spotify");

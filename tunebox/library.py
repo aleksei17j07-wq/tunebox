@@ -66,7 +66,7 @@ class Library:
     def has_key(self, key):
         return self.find_key(key) is not None
 
-    def add(self, src: Path, *, title, artist, source, key, cover: Path | None = None):
+    def add(self, src: Path, *, title, artist, source, key, cover: Path | None = None, url: str | None = None):
         """Переносит готовый аудиофайл (и обложку) в библиотеку."""
         with self.lock:
             if self.has_key(key):
@@ -86,6 +86,7 @@ class Library:
                 "key": key,
                 "file": name,
                 "cover": cover_name,
+                "url": url,
             }
             self.tracks.append(track)
             self._save()

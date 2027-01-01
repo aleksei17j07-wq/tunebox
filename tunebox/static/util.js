@@ -21,7 +21,7 @@ export function toast(message, ms = 4000) {
 }
 
 // Только textContent: названия треков приходят из чужих файлов и сервисов.
-export function row(track, { tag = "", current = false, onPlay, button }) {
+export function row(track, { tag = "", current = false, onPlay, button, buttons = button ? [button] : [] }) {
   const el = (name, text = "", cls = "") => Object.assign(document.createElement(name), { textContent: text, className: cls });
   const li = el("li", "", current ? "current" : "");
   li.dataset.id = track.id ?? "";
@@ -31,8 +31,7 @@ export function row(track, { tag = "", current = false, onPlay, button }) {
   const text = el("div");
   text.append(el("b", track.title), el("span", track.artist));
   li.append(cover, text, el("div", tag, "tag"));
-  if (button) {
-    const [label, title, action] = button;
+  for (const [label, title, action] of buttons) {
     const b = Object.assign(el("button", label), { title });
     b.onclick = (e) => { e.stopPropagation(); action(); };
     li.append(b);

@@ -14,7 +14,7 @@
   <button data-view="osu">osu! карты</button>
   <button data-view="soundcloud">SoundCloud</button>
   <button data-view="spotify">Spotify</button>
-  <a id="download" href="/download" hidden>⤓ Скачать для Linux</a>
+  <button data-view="shared">Общие</button>
 </nav>
 
 <main>
@@ -85,6 +85,24 @@
     </div>
     <p class="hint">Треки Spotify играют прямо из Spotify и не скачиваются: они защищены DRM.</p>
   </section>
+
+  <section id="shared" hidden>
+    <header><h2>Общие плейлисты</h2><div><span id="me" class="tag"></span> <button id="signOut" hidden>Выйти</button></div></header>
+    <form id="authForm" class="card" hidden>
+      <p>Войдите или создайте аккаунт.</p>
+      <div class="row"><input id="username" placeholder="Ник" autocomplete="username" required></div>
+      <div class="row"><input id="password" type="password" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required></div>
+      <div class="row"><button class="primary" value="login">Войти</button><button value="register">Зарегистрироваться</button></div>
+    </form>
+    <div id="sharedBox" hidden>
+      <form id="newShared" class="row"><input id="sharedName" placeholder="Название нового плейлиста"><button class="primary">Создать</button></form>
+      <form id="joinShared" class="row"><input id="joinLink" placeholder="Ссылка-приглашение от друга"><button>Присоединиться</button></form>
+      <div id="sharedChips" class="chips"></div>
+      <div id="sharedActions" class="chips"></div>
+      <ul id="sharedTracks" class="list"></ul>
+      <p class="hint">Добавить трек: кнопка ＋ в «Моей музыке» или в поиске Spotify.</p>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -105,6 +123,7 @@
   <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" title="Громкость">
 </footer>
 <div id="toast" hidden></div>
+<dialog id="picker"><p>Добавить в общий плейлист</p><div id="pickerList" class="chips"></div><button id="pickerClose">Отмена</button></dialog>
 <audio id="audio"></audio>
 <script type="module" src="/static/app.js"></script>
 </body>

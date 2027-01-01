@@ -3,7 +3,7 @@ import { $, row, toast, clock } from "./util.js";
 
 const SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private user-library-read";
 const redirectUri = `${location.origin}/callback`;
-let player, deviceId, playList;
+let player, deviceId, playList, share;
 let report = () => {};
 let finished = () => {};
 let active = false;
@@ -69,7 +69,10 @@ const toTrack = (t) => ({
 
 function showTracks(items) {
   const tracks = items.filter((t) => t?.uri?.startsWith("spotify:track:")).map(toTrack);
-  $("#spResults").replaceChildren(...tracks.map((t, i) => row(t, { tag: clock(t.duration), onPlay: () => playList(tracks, i) })));
+  $("#spResults").replaceChildren(...tracks.map((t, i) => row(t, {
+    tag: clock(t.duration), onPlay: () => playList(tracks, i),
+    button: ["＋", "В общий плейлист", () => share(t)],
+  })));
   if (!tracks.length) toast("Здесь нет треков");
 }
 
@@ -126,8 +129,9 @@ export const toggle = () => player?.togglePlay();
 export const seek = (part) => player?.seek(Math.round(part * last.duration * 1000));
 export function volume(value) { level = value; player?.setVolume(value); }
 
-export async function init(onPlayList) {
+export async function init(onPlayList, onShare) {
   playList = onPlayList;
+  share = onShare;
   $("#redirect").textContent = redirectUri;
   $("#clientId").value = localStorage.clientId || "";
   $("#spLogin").onsubmit = (e) => {

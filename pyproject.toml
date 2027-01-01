@@ -3,7 +3,10 @@ name = "tunebox"
 version = "0.1.0"
 description = "Плеер для Linux: osu! карты, SoundCloud, Spotify"
 requires-python = ">=3.10"
-dependencies = ["flask>=3.0", "yt-dlp>=2025.1.1"]
+dependencies = ["flask>=3.0", "yt-dlp>=2025.1.1", "imageio-ffmpeg>=0.5"]
+
+[project.optional-dependencies]
+cloud = ["sqlalchemy>=2.0", "psycopg[binary]>=3.1", "gunicorn>=22"]
 
 [project.scripts]
 tunebox = "tunebox.server:main"

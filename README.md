@@ -4,17 +4,27 @@
 
 ## Установка
 
-```bash
-tar xzf tunebox.tar.gz && cd tunebox
-./install.sh
-```
+Архив скачивается с сайта Tunebox, адрес сайта уже внутри.
 
-Нужны Python 3.10+ и ffmpeg. Потом Tunebox появится в меню приложений.
-Папку после установки не перемещайте (или запустите `install.sh` ещё раз).
+- Windows 10/11: распакуйте zip и запустите `install.bat`. Python поставится сам, если его нет.
+- Linux: `tar xzf tunebox-linux.tar.gz && cd tunebox && ./install.sh` (нужен Python 3.10+).
+
+Папку после установки не перемещайте (или запустите установку ещё раз).
+
+## Общие плейлисты
+
+Создайте аккаунт на вкладке «Общие», создайте плейлист и отправьте ссылку другу.
+Передаются только названия и ссылки: треки SoundCloud каждый скачивает себе,
+Spotify играет из Spotify (нужен Premium), osu! карту нужно импортировать самому.
+
+## Сайт (сервер)
+
+`Dockerfile` запускает сайт. Нужна переменная `DATABASE_URL` (PostgreSQL).
+Локально: `uv run --extra cloud gunicorn 'tunebox.cloud:wsgi()'` (без базы использует SQLite).
 
 ## Что где
 
-- Библиотека: `~/.local/share/tunebox` (mp3 и обложки).
+- Библиотека: `~/.local/share/tunebox` (на Windows `%USERPROFILE%\.local\share\tunebox`) (mp3 и обложки).
 - osu!: перетащите `.osz` в окно или укажите папку `Songs` (osu!stable).
   Из osu!lazer карты сначала экспортируются в `.osz`.
 - SoundCloud: ссылка или поиск; скачиваются только открытые треки.
@@ -27,5 +37,5 @@ tar xzf tunebox.tar.gz && cd tunebox
 ## Тесты
 
 ```bash
-uv run pytest
+uv run --extra cloud pytest
 ```

@@ -6,6 +6,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from .ffmpeg import ffmpeg_path
 from .library import Library
 
 MAX_UNPACKED = 600 * 1024 * 1024
@@ -57,9 +58,10 @@ def to_mp3(src: Path, dst: Path, title: str, artist: str):
     # mp3 копируется без перекодирования, остальное кодируется в VBR ~190 kbps
     codec = ["-c:a", "copy"] if src.suffix.lower() == ".mp3" else ["-c:a", "libmp3lame", "-q:a", "2"]
     subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0",
+        [ffmpeg_path(), "-nostdin", "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0",
          *codec, "-metadata", f"title={title}", "-metadata", f"artist={artist}", str(dst)],
         check=True, capture_output=True, timeout=300,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 

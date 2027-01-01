@@ -4,12 +4,12 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 DIR="$PWD"
 
-for tool in python3 ffmpeg; do
+for tool in python3; do
   command -v "$tool" >/dev/null || {
     echo "Не найден $tool. Установите:
-  Ubuntu/Debian: sudo apt install python3 python3-venv ffmpeg
-  Fedora:        sudo dnf install python3 ffmpeg-free
-  Arch:          sudo pacman -S python ffmpeg" >&2
+  Ubuntu/Debian: sudo apt install python3 python3-venv
+  Fedora:        sudo dnf install python3
+  Arch:          sudo pacman -S python" >&2
     exit 1
   }
 done

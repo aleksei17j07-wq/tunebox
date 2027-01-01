@@ -1,19 +1,22 @@
 """HTTP-сервер плеера. По умолчанию слушает только этот компьютер."""
 
 import argparse
-import io
 import os
-import tarfile
+import subprocess
+import sys
 import tempfile
 import threading
+import urllib.request
 import uuid
+import webbrowser
 import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 from . import osu, soundcloud
+from .account import account_routes, cloud_url
 from .library import Library
 
 STATIC = Path(__file__).parent / "static"
@@ -28,6 +31,7 @@ def default_songs_dirs() -> list[Path]:
     """Где обычно лежит папка Songs у osu!stable под Wine."""
     home = Path.home()
     candidates = [
+        Path(os.environ.get("LOCALAPPDATA") or home) / "osu!/Songs",
         home / ".local/share/osu-wine/osu!/Songs",
         home / ".local/share/osuconfig/osu!/Songs",
         home / "osu!/Songs",
@@ -36,13 +40,14 @@ def default_songs_dirs() -> list[Path]:
     return [p for p in candidates if p.is_dir()]
 
 
-def create_app(data_dir: Path | None = None, public_host: str | None = None) -> Flask:
-    """public_host задаётся только для демо по публичному адресу."""
+def create_app(data_dir: Path | None = None, site: str | None = None) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024
-    library = Library(data_dir or default_data_dir())
+    data_dir = data_dir or default_data_dir()
+    library = Library(data_dir)
+    app.register_blueprint(account_routes(data_dir, cloud_url() if site is None else site))
     jobs: dict[str, dict] = {}
-    allowed_hosts = {"127.0.0.1", "localhost", public_host} - {None}
+    allowed_hosts = {"127.0.0.1", "localhost"}
 
     @app.before_request
     def guard():
@@ -76,24 +81,9 @@ def create_app(data_dir: Path | None = None, public_host: str | None = None) -> 
     def static_file(name):
         return send_from_directory(STATIC, name)
 
-    @app.get("/download")
-    def download():
-        """Архив с исходниками, чтобы поставить плеер с демо на свой компьютер."""
-        root = Path(__file__).parent.parent
-        if not public_host or not (root / "install.sh").is_file():
-            abort(404)
-        buffer = io.BytesIO()
-        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-            for name in ("tunebox", "tests", "pyproject.toml", "install.sh", "run.sh", "README.md"):
-                archive.add(root / name, f"tunebox/{name}",
-                            filter=lambda i: None if "__pycache__" in i.name else i)
-        buffer.seek(0)
-        return send_file(buffer, as_attachment=True, download_name="tunebox.tar.gz")
-
     @app.get("/api/info")
     def info():
-        return jsonify(songs_dirs=[] if public_host else [str(p) for p in default_songs_dirs()],
-                       can_scan=not public_host)
+        return jsonify(songs_dirs=[str(p) for p in default_songs_dirs()])
 
     @app.get("/api/tracks")
     def tracks():
@@ -149,8 +139,6 @@ def create_app(data_dir: Path | None = None, public_host: str | None = None) -> 
 
     @app.post("/api/osu/scan")
     def scan():
-        if public_host:
-            abort(403)
         folder = Path((request.get_json().get("path") or "").strip()).expanduser()
         if not folder.is_absolute() or not folder.is_dir():
             return jsonify(error="Такой папки нет. Укажите полный путь к Songs"), 400
@@ -201,15 +189,34 @@ def create_app(data_dir: Path | None = None, public_host: str | None = None) -> 
     return app
 
 
+def open_window(url: str):
+    """Открывает плеер отдельным окном, если есть Edge или Chrome."""
+    roots = [os.environ.get(v) for v in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")]
+    for root in filter(None, roots):
+        for exe in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+            if (Path(root) / exe).is_file():
+                subprocess.Popen([str(Path(root) / exe), f"--app={url}"])
+                return
+    webbrowser.open(url)
+
+
 def main():
+    if sys.stderr is None:  # запуск без консоли через pythonw
+        log = default_data_dir()
+        log.mkdir(parents=True, exist_ok=True)
+        sys.stdout = sys.stderr = open(log / "tunebox.log", "a", encoding="utf-8", buffering=1)
     parser = argparse.ArgumentParser(description="Tunebox")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--public-host", help="разрешить этот домен (только для демо)")
+    parser.add_argument("--open", action="store_true", help="открыть окно плеера")
     args = parser.parse_args()
-    if args.host != "127.0.0.1" and not args.public_host:
-        parser.error("вне 127.0.0.1 нужен --public-host")
-    create_app(public_host=args.public_host).run(args.host, args.port, threaded=True)
+    url = f"http://127.0.0.1:{args.port}"
+    if args.open:
+        try:
+            urllib.request.urlopen(f"{url}/api/info", timeout=1)
+            return open_window(url)  # уже запущен
+        except OSError:
+            threading.Timer(1, open_window, [url]).start()
+    create_app().run("127.0.0.1", args.port, threaded=True)
 
 
 if __name__ == "__main__":
