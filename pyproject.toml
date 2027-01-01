@@ -1,0 +1,16 @@
+[project]
+name = "tunebox"
+version = "0.1.0"
+description = "Плеер для Linux: osu! карты, SoundCloud, Spotify"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0", "yt-dlp>=2025.1.1"]
+
+[project.scripts]
+tunebox = "tunebox.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

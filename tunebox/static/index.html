@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunebox</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+  <h1><img src="/static/icon.svg" alt="">Tunebox</h1>
+  <button data-view="library" class="active">Моя музыка</button>
+  <button data-view="osu">osu! карты</button>
+  <button data-view="soundcloud">SoundCloud</button>
+  <button data-view="spotify">Spotify</button>
+  <a id="download" href="/download" hidden>⤓ Скачать для Linux</a>
+</nav>
+
+<main>
+  <section id="library">
+    <header><h2>Моя музыка</h2><input id="filter" type="search" placeholder="Поиск по библиотеке"></header>
+    <ul id="tracks" class="list"></ul>
+  </section>
+
+  <section id="osu" hidden>
+    <header><h2>osu! карты в песни</h2></header>
+    <label id="drop">
+      <b>Перетащите сюда файлы .osz</b>
+      <span>или нажмите, чтобы выбрать</span>
+      <input id="osz" type="file" accept=".osz" multiple hidden>
+    </label>
+    <form id="scan">
+      <p>Или сразу вся папка Songs из osu!stable</p>
+      <div class="row">
+        <input id="songs" placeholder="/home/вы/.local/share/osu-wine/osu!/Songs">
+        <button class="primary">Сканировать</button>
+      </div>
+    </form>
+    <p class="hint">В osu!lazer сначала экспортируйте карту в .osz.</p>
+  </section>
+
+  <section id="soundcloud" hidden>
+    <header><h2>SoundCloud</h2></header>
+    <form id="scLink" class="row">
+      <input id="scUrl" placeholder="Ссылка на трек или плейлист">
+      <button class="primary">Скачать</button>
+    </form>
+    <form id="scSearch" class="row">
+      <input id="scQuery" type="search" placeholder="Или найти по названию">
+      <button>Найти</button>
+    </form>
+    <ul id="scResults" class="list"></ul>
+    <p class="hint">Скачивайте только то, на что у вас есть право: например, свои треки или те, что автор разрешил сохранять.</p>
+  </section>
+
+  <section id="spotify" hidden>
+    <header><h2>Spotify</h2><button id="spLogout" hidden>Выйти</button></header>
+    <div id="spSetup" class="card">
+      <p>Нужен Spotify Premium и свой Client ID (бесплатно).</p>
+      <ol>
+        <li>Откройте <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> и создайте приложение.</li>
+        <li>Включите Web API и Web Playback SDK.</li>
+        <li>В Redirect URIs добавьте <code id="redirect"></code></li>
+        <li>Вставьте Client ID сюда.</li>
+      </ol>
+      <form id="spLogin" class="row">
+        <input id="clientId" placeholder="Client ID" autocomplete="off">
+        <button class="primary">Войти в Spotify</button>
+      </form>
+    </div>
+    <div id="spBrowse" hidden>
+      <form id="spSearch" class="row">
+        <input id="spQuery" type="search" placeholder="Найти в Spotify">
+        <button>Найти</button>
+      </form>
+      <div class="chips" id="spLists"></div>
+      <ul id="spResults" class="list"></ul>
+    </div>
+    <p class="hint">Треки Spotify играют прямо из Spotify и не скачиваются: они защищены DRM.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="now">
+    <div id="nowCover" class="cover"></div>
+    <div><b id="nowTitle">Ничего не играет</b><span id="nowArtist"></span></div>
+  </div>
+  <div class="transport">
+    <div class="buttons">
+      <button id="shuffle" title="Перемешать">⇄</button>
+      <button id="prev" title="Назад">⏮︎</button>
+      <button id="play" title="Играть / пауза">▶︎</button>
+      <button id="next" title="Вперёд">⏭︎</button>
+      <button id="repeat" title="Повторять трек">↻</button>
+    </div>
+    <div class="seek"><span id="pos">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
+  </div>
+  <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" title="Громкость">
+</footer>
+<div id="toast" hidden></div>
+<audio id="audio"></audio>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
