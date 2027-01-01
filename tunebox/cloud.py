@@ -264,7 +264,7 @@ def create_cloud(database_url: str, public_url: str | None = None) -> Flask:
 
     @app.get("/static/<path:name>")
     def static_file(name):
-        folder = "static" if name in ("style.css", "icon.svg", "util.js") else "site"
+        folder = "site" if (PACKAGE / "site" / name).is_file() else "static"
         return send_from_directory(PACKAGE / folder, name)
 
     @app.get("/download/<system>")

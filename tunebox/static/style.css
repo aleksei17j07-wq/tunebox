@@ -68,3 +68,17 @@ footer { grid-area: bar; display: grid; grid-template-columns: 1fr 2fr 1fr; gap:
 }
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; min-width: 280px; }
 dialog::backdrop { background: #0009; }
+
+/* ---------- темы ---------- */
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#themeButton { white-space: nowrap; }
+nav #themeButton { margin-top: auto; }
+#themes label { display: block; margin-bottom: 12px; cursor: pointer; }
+#themes form { text-align: right; }
+[data-theme]:not([data-theme=default]) { --panel: #120f1ccc; --line: #ffffff24; --dim: #d3cde2; }
+[data-theme=sky] { --accent: #8fd3ff; }
+[data-theme=sakura] { --accent: #ff9ebd; }
+[data-theme=winter] { --accent: #9fd0ff; }
+[data-theme]:not([data-theme=default]) body { background: linear-gradient(#0d0a1766, #0d0a1799), var(--wallpaper) center / cover fixed, var(--bg); }
+[data-theme]:not([data-theme=default]) main > section { background: var(--panel); border-radius: 16px; padding: 20px; }
+[data-theme]:not([data-theme=default]) #themes, [data-theme]:not([data-theme=default]) #picker, [data-theme]:not([data-theme=default]) #toast { background: #1a1728f2; }
