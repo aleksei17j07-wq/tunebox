@@ -3,6 +3,8 @@ import { $, api, row, toast, clock } from "./util.js";
 
 const audio = $("#audio");
 let library = [];
+let playlists = [];
+let selected = null;
 let queue = [];
 let index = -1;
 let shuffle = false;
@@ -120,7 +122,12 @@ const SOURCES = { osu: "osu!", soundcloud: "SoundCloud" };
 
 function renderLibrary() {
   const text = $("#filter").value.toLowerCase();
-  const shown = library.map(fromLibrary).filter((t) => `${t.artist} ${t.title}`.toLowerCase().includes(text));
+  const playlist = playlists.find((p) => p.id === selected);
+  const tracks = playlist
+    ? playlist.tracks.map((id) => library.find((t) => t.id === id)).filter(Boolean)
+    : library;
+  renderChips(playlist);
+  const shown = tracks.map(fromLibrary).filter((t) => `${t.artist} ${t.title}`.toLowerCase().includes(text));
   const list = $("#tracks");
   list.replaceChildren(...shown.map((t, i) => row(t, {
     tag: SOURCES[t.source],
@@ -141,8 +148,24 @@ function renderLibrary() {
 }
 $("#filter").oninput = renderLibrary;
 
+function renderChips(playlist) {
+  const chip = (label, onclick, cls = "") =>
+    Object.assign(document.createElement("button"), { textContent: label, onclick, className: cls });
+  const choose = (id) => () => { selected = id; renderLibrary(); };
+  const chips = playlists.length ? [
+    chip("Все треки", choose(null), playlist ? "" : "primary"),
+    ...playlists.map((p) => chip(p.name, choose(p.id), p === playlist ? "primary" : "")),
+  ] : [];
+  if (playlist) chips.push(chip("✕ Убрать плейлист", async () => {
+    if (!confirm(`Убрать плейлист «${playlist.name}»? Треки останутся в библиотеке.`)) return;
+    await api(`/api/playlists/${playlist.id}`, { method: "DELETE" }).catch((e) => toast(e.message));
+    refresh();
+  }));
+  $("#playlists").replaceChildren(...chips);
+}
+
 async function refresh() {
-  library = await api("/api/tracks");
+  [library, playlists] = await Promise.all([api("/api/tracks"), api("/api/playlists")]);
   renderLibrary();
 }
 
@@ -186,6 +209,20 @@ $("#scan").onsubmit = (e) => {
 // ---------- SoundCloud ----------
 const scAdd = (url) => api("/api/soundcloud/add", { json: { url } }).then((r) => follow(r.job)).catch((e) => toast(e.message));
 $("#scLink").onsubmit = (e) => { e.preventDefault(); scAdd($("#scUrl").value); };
+async function showProfile(name) {
+  toast("Открываю профиль", 0);
+  try {
+    const found = await api(`/api/soundcloud/profile?name=${encodeURIComponent(name)}`);
+    localStorage.scName = name;
+    $("#scLists").replaceChildren(...found.map((p) => row({ title: p.title, artist: "Плейлист SoundCloud" }, {
+      onPlay: () => scAdd(p.url),
+      button: ["⤓", "Скачать", () => scAdd(p.url)],
+    })));
+    toast(`Найдено: ${found.length}`);
+  } catch (err) { toast(err.message); }
+}
+$("#scProfile").onsubmit = (e) => { e.preventDefault(); showProfile($("#scName").value); };
+$("#scName").value = localStorage.scName || "";
 $("#scSearch").onsubmit = async (e) => {
   e.preventDefault();
   toast("Ищу в SoundCloud", 0);

@@ -18,11 +18,37 @@ class Library:
         self.covers.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.tracks = json.loads(self.index.read_text("utf-8")) if self.index.exists() else []
+        self.lists_index = root / "playlists.json"
+        self.lists = json.loads(self.lists_index.read_text("utf-8")) if self.lists_index.exists() else []
 
-    def _save(self):
-        tmp = self.index.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.tracks, ensure_ascii=False, indent=1), "utf-8")
-        os.replace(tmp, self.index)
+    def _save(self, path=None, data=None):
+        path = path or self.index
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.tracks if data is None else data, ensure_ascii=False, indent=1), "utf-8")
+        os.replace(tmp, path)
+
+    def playlists(self):
+        with self.lock:
+            return [dict(p) for p in self.lists]
+
+    def save_playlist(self, key, name, track_ids):
+        """Повторный импорт того же плейлиста обновляет его, а не создаёт копию."""
+        with self.lock:
+            playlist = next((p for p in self.lists if p["key"] == key), None)
+            if not playlist:
+                playlist = {"id": uuid.uuid4().hex, "key": key}
+                self.lists.append(playlist)
+            playlist.update(name=name, tracks=list(dict.fromkeys(track_ids)))
+            self._save(self.lists_index, self.lists)
+
+    def remove_playlist(self, playlist_id):
+        with self.lock:
+            kept = [p for p in self.lists if p["id"] != playlist_id]
+            if len(kept) == len(self.lists):
+                return False
+            self.lists = kept
+            self._save(self.lists_index, self.lists)
+            return True
 
     def all(self):
         with self.lock:
@@ -32,10 +58,13 @@ class Library:
         with self.lock:
             return next((t for t in self.tracks if t["id"] == track_id), None)
 
-    def has_key(self, key):
+    def find_key(self, key):
         """key отличает уже добавленный трек, чтобы не плодить копии."""
         with self.lock:
-            return any(t.get("key") == key for t in self.tracks)
+            return next((t for t in self.tracks if t.get("key") == key), None)
+
+    def has_key(self, key):
+        return self.find_key(key) is not None
 
     def add(self, src: Path, *, title, artist, source, key, cover: Path | None = None):
         """Переносит готовый аудиофайл (и обложку) в библиотеку."""

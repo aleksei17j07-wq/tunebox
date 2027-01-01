@@ -105,6 +105,26 @@ def create_app(data_dir: Path | None = None, public_host: str | None = None) -> 
             abort(404)
         return "", 204
 
+    @app.get("/api/playlists")
+    def playlists():
+        return jsonify(library.playlists())
+
+    @app.delete("/api/playlists/<playlist_id>")
+    def delete_playlist(playlist_id):
+        if not library.remove_playlist(playlist_id):
+            abort(404)
+        return "", 204
+
+    @app.get("/api/soundcloud/profile")
+    def sc_profile():
+        name = soundcloud.profile_name(request.args.get("name", ""))
+        if not name:
+            return jsonify(error="Введите ник или ссылку на профиль SoundCloud"), 400
+        try:
+            return jsonify(soundcloud.profile_playlists(name))
+        except Exception as error:
+            return jsonify(error=f"Не удалось открыть профиль: {error}"[:300]), 502
+
     @app.get("/audio/<name>")
     def audio(name):
         return send_from_directory(library.audio, name, conditional=True)

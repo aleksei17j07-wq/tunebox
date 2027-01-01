@@ -4,6 +4,7 @@ import zipfile
 
 import pytest
 
+from tunebox.library import Library
 from tunebox.server import create_app
 
 
@@ -52,6 +53,14 @@ def test_foreign_sites_and_hosts_are_refused(client):
     evil = {"Origin": "https://evil.example"}
     assert client.post("/api/osu/scan", json={"path": "/"}, headers=evil).status_code == 403
     assert client.get("/api/tracks", headers={"Host": "evil.example"}).status_code == 403
+
+
+def test_playlist_reimport_updates_instead_of_copying(tmp_path):
+    library = Library(tmp_path)
+    library.save_playlist("url", "Mix", ["a", "a", "b"])
+    library.save_playlist("url", "Mix 2", ["b"])
+    [playlist] = Library(tmp_path).playlists()
+    assert (playlist["name"], playlist["tracks"]) == ("Mix 2", ["b"])
 
 
 def test_only_soundcloud_links(client):

@@ -20,6 +20,7 @@
 <main>
   <section id="library">
     <header><h2>Моя музыка</h2><input id="filter" type="search" placeholder="Поиск по библиотеке"></header>
+    <div id="playlists" class="chips"></div>
     <ul id="tracks" class="list"></ul>
   </section>
 
@@ -42,6 +43,11 @@
 
   <section id="soundcloud" hidden>
     <header><h2>SoundCloud</h2></header>
+    <form id="scProfile" class="row">
+      <input id="scName" placeholder="Ваш ник или ссылка на профиль">
+      <button class="primary">Мои плейлисты</button>
+    </form>
+    <ul id="scLists" class="list"></ul>
     <form id="scLink" class="row">
       <input id="scUrl" placeholder="Ссылка на трек или плейлист">
       <button class="primary">Скачать</button>

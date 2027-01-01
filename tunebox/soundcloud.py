@@ -1,5 +1,6 @@
 """Поиск и загрузка открытых треков SoundCloud через yt-dlp."""
 
+import re
 import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
@@ -31,16 +32,48 @@ def search(query: str) -> list[dict]:
     ]
 
 
+def profile_name(value: str) -> str | None:
+    """Принимает ник или ссылку на профиль."""
+    value = value.strip().rstrip("/")
+    if is_soundcloud_url(value):
+        value = urlparse(value).path.strip("/").split("/")[0]
+    return value if re.fullmatch(r"[\w-]+", value) else None
+
+
+def profile_playlists(name: str) -> list[dict]:
+    """Лайки и открытые плейлисты профиля. Вход в аккаунт не нужен."""
+    base = f"https://soundcloud.com/{name}"
+    options = {"quiet": True, "no_warnings": True, "extract_flat": True}
+    with yt_dlp.YoutubeDL(options) as ydl:
+        sets = ydl.extract_info(f"{base}/sets", download=False)
+    return [{"title": "Лайки", "url": f"{base}/likes"}] + [
+        {"title": e.get("title") or e["url"].rsplit("/", 1)[-1], "url": e["url"]}
+        for e in sets.get("entries", [])
+        if e
+    ]
+
+
 def download(url: str, library: Library, progress) -> tuple[int, int]:
-    """Скачивает трек или плейлист. Возвращает (добавлено, пропущено из-за ошибок)."""
+    """Скачивает трек или плейлист. Возвращает (добавлено, пропущено из-за ошибок).
+
+    Плейлист и лайки сохраняются в библиотеке как плейлист.
+    """
     base = {"quiet": True, "no_warnings": True, "noprogress": True}
     with yt_dlp.YoutubeDL({**base, "extract_flat": "in_playlist"}) as ydl:
         info = ydl.extract_info(url, download=False)
-    urls = [e["url"] for e in info["entries"] if e] if "entries" in info else [url]
+    is_list = "entries" in info
+    # в лайках попадаются целые плейлисты, берём только треки
+    entries = [e for e in info["entries"] if e and "/sets/" not in e["url"]] if is_list else [{"url": url}]
 
     added = failed = 0
-    for number, track_url in enumerate(urls, 1):
-        progress(f"Загружаю {number} из {len(urls)}")
+    track_ids = []
+    for number, entry in enumerate(entries, 1):
+        track_url = entry["url"]
+        progress(f"Загружаю {number} из {len(entries)}")
+        known = entry.get("id") and library.find_key(f"sc:{entry['id']}")
+        if known:
+            track_ids.append(known["id"])
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             options = {
                 **base,
@@ -56,15 +89,20 @@ def download(url: str, library: Library, progress) -> tuple[int, int]:
                     meta = ydl.extract_info(track_url, download=True)
                 mp3 = Path(tmp) / "audio.mp3"
                 cover = next((p for p in Path(tmp).iterdir() if p.suffix in (".jpg", ".png")), None)
-                if library.add(
+                key = f"sc:{meta['id']}"
+                track = library.add(
                     mp3,
                     title=meta.get("title") or "Без названия",
                     artist=meta.get("uploader") or "SoundCloud",
                     source="soundcloud",
-                    key=f"sc:{meta['id']}",
+                    key=key,
                     cover=cover,
-                ):
+                )
+                if track:
                     added += 1
+                track_ids.append((track or library.find_key(key))["id"])
             except (yt_dlp.utils.DownloadError, OSError):
                 failed += 1
+    if is_list and track_ids:
+        library.save_playlist(url, info.get("title") or "SoundCloud", track_ids)
     return added, failed
