@@ -269,6 +269,13 @@ def create_cloud(database_url: str, public_url: str | None = None) -> Flask:
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
+    @app.get("/sw.js")
+    def service_worker():
+        response = send_from_directory(PACKAGE / "static", "sw.js", mimetype="application/javascript")
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.get("/static/<path:name>")
     def static_file(name):
         # Общие ресурсы плеера имеют приоритет; файлы сайта — fallback.

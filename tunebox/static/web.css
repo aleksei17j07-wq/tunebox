@@ -12,3 +12,23 @@
 .web-controls { display:flex; gap:8px; }
 #playlistTracks li { cursor:pointer; }
 @media (max-width:650px) { .web-player nav { flex-wrap:wrap; } .web-player nav h1 { width:100%; } .web-section form.row { flex-wrap:wrap; } .web-section form.row input { flex:1 1 100%; } .web-footer { padding:12px 16px; } }
+
+/* Mobile / PWA layout */
+.web-player { min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+.web-player nav { padding-top: max(10px, env(safe-area-inset-top)); }
+.web-player button, .web-player input { min-height: 44px; }
+.web-player input { font-size: 16px; }
+.web-player .web-section { min-height: 45vh; }
+.web-player .web-section form.row { gap: 10px; }
+.web-player .web-section form.row input { flex: 1 1 220px; }
+.web-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+@media (max-width: 650px) {
+ .web-player main { margin: 14px auto; padding: 0 12px; }
+ .web-player nav { position: sticky; top: 0; z-index: 8; gap: 7px; padding-left: 12px; padding-right: 12px; }
+ .web-player nav h1 { margin: 4px 0; } .web-player nav button { flex: 1 1 auto; padding: 9px 11px; }
+ .web-player .web-section > header { align-items: flex-start; } .web-player .web-section .card { width: 100%; }
+ .web-player .web-section form.row input, .web-player .web-section form.row button { width: 100%; flex: 1 1 100%; }
+ .web-player .chips { display:flex; flex-wrap:wrap; gap:8px; } .web-player .list li { padding:12px 8px; }
+ .web-footer { gap:10px; padding-left:12px; padding-right:12px; } .web-footer > div:first-child { min-width:0; overflow:hidden; }
+ .web-footer b, .web-footer span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:65vw; } .web-controls button { min-width:48px; }
+}

@@ -1,0 +1,6 @@
+{
+ "id":"/player","name":"Tunebox","short_name":"Tunebox","description":"Музыка и общие плейлисты","lang":"ru",
+ "start_url":"/player","scope":"/","display":"standalone","orientation":"portrait",
+ "background_color":"#17131f","theme_color":"#a78bfa",
+ "icons":[{"src":"/static/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/static/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+}
