@@ -255,6 +255,13 @@ def create_cloud(database_url: str, public_url: str | None = None) -> Flask:
         return jsonify(id=row.id, name=row.name)
 
     # ---------- страницы и скачивание ----------
+    @app.get("/player")
+    @app.get("/callback")
+    def web_player():
+        response = send_from_directory(PACKAGE / "static", "web.html")
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
     @app.get("/")
     @app.get("/join/<code>")
     def page(code=None):
@@ -264,7 +271,8 @@ def create_cloud(database_url: str, public_url: str | None = None) -> Flask:
 
     @app.get("/static/<path:name>")
     def static_file(name):
-        folder = "site" if (PACKAGE / "site" / name).is_file() else "static"
+        # Общие ресурсы плеера имеют приоритет; файлы сайта — fallback.
+        folder = "static" if (PACKAGE / "static" / name).is_file() else "site"
         return send_from_directory(PACKAGE / folder, name)
 
     @app.get("/download/<system>")

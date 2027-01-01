@@ -1,0 +1,14 @@
+.web-player { padding-bottom: 110px; }
+.web-player main { max-width: 1050px; margin: 24px auto; padding: 0 18px; }
+.web-section { min-height: 55vh; }
+.web-section > header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.web-section .card { max-width:760px; }
+.web-section input { min-width:0; }
+.uri { display:block; overflow-wrap:anywhere; margin:8px 0 16px; padding:10px; background:var(--card, #222); border-radius:8px; }
+.sc-player iframe { width:100%; min-height:166px; border:0; border-radius:10px; }
+.sc-player { margin:20px 0; }
+.web-footer { position:fixed; z-index:5; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:center; gap:18px; padding:14px max(18px, calc((100% - 1014px)/2)); background:var(--panel, #171717); border-top:1px solid var(--border, #444); }
+.web-footer span { display:block; opacity:.7; font-size:.9em; margin-top:4px; }
+.web-controls { display:flex; gap:8px; }
+#playlistTracks li { cursor:pointer; }
+@media (max-width:650px) { .web-player nav { flex-wrap:wrap; } .web-player nav h1 { width:100%; } .web-section form.row { flex-wrap:wrap; } .web-section form.row input { flex:1 1 100%; } .web-footer { padding:12px 16px; } }

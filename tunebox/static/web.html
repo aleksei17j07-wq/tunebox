@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunebox — веб-плеер</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/web.css">
+</head>
+<body class="web-player">
+<nav>
+  <h1><a href="/" style="color:inherit;text-decoration:none"><img src="/static/icon.svg" alt="">Tunebox</a></h1>
+  <button class="active" data-tab="spotify">Spotify</button>
+  <button data-tab="soundcloud">SoundCloud</button>
+  <button data-tab="shared">Общие плейлисты</button>
+</nav>
+<main>
+  <section id="spotify" class="web-section">
+    <header><h2>Spotify</h2><button id="spLogout" hidden>Выйти из Spotify</button></header>
+    <div id="spSetup" class="card">
+      <p>Для воспроизведения нужен Spotify Premium и Client ID приложения Spotify.</p>
+      <ol>
+        <li>Создай приложение на <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a>.</li>
+        <li>В настройках приложения добавь Redirect URI:</li>
+      </ol>
+      <code id="redirect" class="uri"></code>
+      <form id="spLogin" class="row">
+        <input id="clientId" placeholder="Spotify Client ID" autocomplete="off" required>
+        <button class="primary">Подключить Spotify</button>
+      </form>
+      <p class="hint">Client ID не является паролем. Не вставляй сюда Client Secret.</p>
+    </div>
+    <div id="spBrowse" hidden>
+      <form id="spSearch" class="row"><input id="spQuery" type="search" placeholder="Название трека или исполнитель"><button class="primary">Найти</button></form>
+      <div id="spLists" class="chips"></div>
+      <ul id="spResults" class="list"></ul>
+    </div>
+    <p class="hint">Воспроизведение Spotify идёт через официальный Web Playback SDK. Требуется Premium.</p>
+  </section>
+
+  <section id="soundcloud" class="web-section" hidden>
+    <header><h2>SoundCloud</h2></header>
+    <p>Вставь публичную ссылку на трек или плейлист SoundCloud. Он откроется во встроенном плеере.</p>
+    <form id="scForm" class="row"><input id="scUrl" type="url" placeholder="https://soundcloud.com/исполнитель/трек" required><button class="primary">Открыть</button></form>
+    <div id="scPlayer" class="sc-player"><p class="hint">Плеер появится здесь после добавления ссылки.</p></div>
+    <form id="scShareForm" class="row" hidden><input id="scTitle" placeholder="Название для общего плейлиста"><input id="scArtist" placeholder="Исполнитель"><button>Добавить в общий плейлист</button></form>
+    <p class="hint">SoundCloud воспроизводится через официальный встроенный плеер. Доступность зависит от настроек автора и региона.</p>
+  </section>
+
+  <section id="shared" class="web-section" hidden>
+    <header><h2>Общие плейлисты</h2><span id="accountName" class="tag"></span></header>
+    <form id="authForm" class="card">
+      <p>Войди или создай аккаунт Tunebox, чтобы работать с общими плейлистами.</p>
+      <input id="username" placeholder="Ник" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required>
+      <div class="row"><button class="primary" value="login">Войти</button><button value="register">Регистрация</button></div>
+    </form>
+    <div id="sharedBox" hidden>
+      <div class="row"><button id="logout">Выйти из Tunebox</button></div>
+      <form id="newPlaylist" class="row"><input id="playlistName" placeholder="Название нового плейлиста"><button class="primary">Создать</button></form>
+      <form id="joinPlaylist" class="row"><input id="inviteLink" placeholder="Ссылка-приглашение"><button>Присоединиться</button></form>
+      <div id="playlistButtons" class="chips"></div>
+      <div id="playlistInfo" class="hint"></div>
+      <ul id="playlistTracks" class="list"></ul>
+    </div>
+  </section>
+</main>
+<footer class="web-footer">
+  <div><b id="webNowTitle">Tunebox</b><span id="webNowArtist">Выбери источник музыки</span></div>
+  <div class="web-controls"><button id="webPlay" title="Воспроизведение / пауза">▶︎ / ⏸︎</button></div>
+</footer>
+<div id="toast" hidden></div>
+<audio id="audio"></audio>
+<script type="module" src="/static/web.js"></script>
+</body>
+</html>

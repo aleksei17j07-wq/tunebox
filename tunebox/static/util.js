@@ -1,7 +1,7 @@
 export const $ = (selector) => document.querySelector(selector);
 
 export async function api(url, { json, ...options } = {}) {
-  if (json) Object.assign(options, { method: "POST", body: JSON.stringify(json), headers: { "Content-Type": "application/json" } });
+  if (json) Object.assign(options, { method: "POST", body: JSON.stringify(json), headers: { ...options.headers, "Content-Type": "application/json" } });
   const response = await fetch(url, options);
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);

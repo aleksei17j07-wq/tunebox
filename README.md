@@ -39,3 +39,10 @@ Spotify играет из Spotify (нужен Premium), osu! карту нужн
 ```bash
 uv run --extra cloud pytest
 ```
+
+
+## Веб-плеер на Railway
+
+После деплоя откройте `https://ВАШ-ДОМЕН/player` или нажмите «Открыть веб-плеер» на главной странице. Веб-версия поддерживает Spotify через официальный Web Playback SDK (нужен Spotify Premium и Client ID приложения) и публичные ссылки SoundCloud через официальный встроенный плеер. Общие плейлисты используют те же аккаунты и API, что и облачный сайт.
+
+Для Spotify в настройках приложения Spotify Developer Dashboard добавьте Redirect URI `https://ВАШ-ДОМЕН/callback`. Client ID вводится каждым пользователем в своём браузере; Client Secret не нужен и не должен публиковаться.
