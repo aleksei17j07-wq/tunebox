@@ -1,6 +1,6 @@
 # Tunebox
 
-Плеер для Linux: библиотека, конвертация osu! карт, SoundCloud и Spotify.
+Плеер для Linux Android & Windows: библиотека, конвертация osu! карт, SoundCloud и Spotify.
 
 ## Установка
 
